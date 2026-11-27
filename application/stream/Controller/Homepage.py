@@ -1,13 +1,18 @@
 import xml.etree.ElementTree as ET
 
-from django.views.generic import TemplateView
+from django.views.generic import TemplateView, FormView
 from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib import messages
 from django.shortcuts import redirect
+from django.contrib.auth import get_user_model
 from django.urls import reverse_lazy
 
 from core.Utils.StreamsUtils.StreamingPluggin import StreamingPluggin
 from database.models import Streaming, KategoriStreaming
+from stream.utils.RegisterForm import UserRegisterForm
 
+User = get_user_model()
+MAX_REGISTERED_USERS = 50
 
 class HomePage(TemplateView):
 	template_name = 'stream/apps.html'
@@ -30,8 +35,6 @@ class HomePage(TemplateView):
 
 		context['streamOnline'] = Streaming.objects.filter(keystream__stream__in=key_stream_online)
 		
-		print(key_stream_online) # Tetap bisa diprint untuk debugging
-		
 		return context
 
 
@@ -47,6 +50,35 @@ class LoginPage(LoginView):
 
 	def get_success_url(self):
 		return '/studio/'
+
+class RegisterPage(FormView):
+    template_name = "stream/register.html"
+    form_class = UserRegisterForm
+    success_url = "/auth/login"
+
+    def dispatch(self, request, *args, **kwargs):
+        if User.objects.count() >= MAX_REGISTERED_USERS:
+            messages.error(
+                request,
+                "Kuota Uji Coba sudah penuh (maksimal 50 akun). Hub Developer",
+            )
+            return redirect("/auth/login")
+        return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        if User.objects.count() >= MAX_REGISTERED_USERS:
+            messages.error(
+                self.request,
+                "Kuota Uji Coba sudah penuh (maksimal 50 akun). Hub Developer",
+            )
+            return redirect("/auth/login")
+
+        form.save()
+        messages.success(
+            self.request,
+            "Registrasi berhasil! Silakan login menggunakan akun Anda.",
+        )
+        return super().form_valid(form)
 
 class LogouPage(LogoutView):
 

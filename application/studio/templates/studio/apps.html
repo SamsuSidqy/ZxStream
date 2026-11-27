@@ -29,7 +29,7 @@
             <div class="lg:col-span-8 space-y-6">
                 
                 <section class="bg-black border border-neutral-800 p-6">
-                    <h2 class="text-sm font-bold uppercase tracking-wider text-white pb-4 mb-5 border-b border-neutral-800">Detail Siaran</h2>
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-white pb-4 mb-5 border-b border-neutral-800">Detail Siaran Untuk Tampil Di Halaman Depan</h2>
 
                     <form method="post" class="space-y-5" enctype="multipart/form-data">
                     	{% csrf_token %}
@@ -66,7 +66,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label for="thumbnail" class="block text-xs font-bold uppercase text-neutral-300 mb-2">Thumbnail Custom</label>
+                                <label for="thumbnail" class="block text-xs font-bold uppercase text-neutral-300 mb-2">Thumbnail Custom (jpg,jpeg,png)</label>
                                 <input type="file" id="thumbnail" name="{{streaming_form.filegambar.name}}" accept="image/*"
                                     class="w-full bg-neutral-950 text-neutral-400 text-xs p-2 border border-neutral-700 file:mr-3 file:border file:border-neutral-600 file:bg-neutral-900 file:text-white file:px-3 file:py-1 file:text-xs cursor-pointer">
                             </div>

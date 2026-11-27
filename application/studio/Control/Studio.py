@@ -67,7 +67,6 @@ class StudioPage(LoginRequiredMixin,TemplateView):
 				redirect('/studio/')
 				# setelah berhasil
 				# redirect atau proses lainnya
-			print(form)
 			context = self.get_context_data(**kwargs)
 			context['stream_form'] = form
 

@@ -47,6 +47,7 @@ class StreamKey(models.Model):
 	stream 		= models.TextField(unique=True)
 	expired_in	= models.DateTimeField(null=True)
 	created_at 	= models.DateTimeField(auto_now_add=True)	
+	on_start 	= models.DateTimeField(blank=True,null=True,default=None)
 	updated_at 	= models.DateTimeField(auto_now=True)
 
 	def generate_stream_key(self):
@@ -59,6 +60,9 @@ class StreamKey(models.Model):
 			if not StreamKey.objects.filter(stream=stream).exists():
 				return stream
 
+	def saveSession(self, *args, **kwargs):
+		super().save(*args, **kwargs)
+		
 	def save(self, *args, **kwargs):
 		self.stream = self.generate_stream_key()
 
