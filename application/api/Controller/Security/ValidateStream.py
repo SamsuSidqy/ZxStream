@@ -36,26 +36,30 @@ class ValidateStreamView(View):
 		stream = StreamKey.objects.filter(stream=stream_key).first()
 		if stream:
 			# Status 200 OK: Nginx mengizinkan streaming dimulai
+
+			if stream.id == 1:
+				return HttpResponse("OK", status=200)
+
 			if stream.on_start is None:
 				stream.on_start = timezone.now()
 				stream.saveSession()
 				return HttpResponse("OK", status=200)
 
 			if stream.on_start:
-			    now = timezone.localtime(timezone.now())
-			    start_local = timezone.localtime(stream.on_start)
+				now = timezone.localtime(timezone.now())
+				start_local = timezone.localtime(stream.on_start)
 
-			    is_same_day = now.date() == start_local.date()
-			    is_limit = (now - start_local) >= MAX_DURATION
+				is_same_day = now.date() == start_local.date()
+				is_limit = (now - start_local) >= MAX_DURATION
 
-			    if not is_same_day:
-			        # Hari baru: mulai hitung ulang dari sekarang
-			        stream.on_start = timezone.now()
-			        stream.saveSession()
-			        return HttpResponse("OK", status=200)
+				if not is_same_day:
+					# Hari baru: mulai hitung ulang dari sekarang
+					stream.on_start = timezone.now()
+					stream.saveSession()
+					return HttpResponse("OK", status=200)
 
-			    if is_limit:
-			        return HttpResponseForbidden("Sesi Streaming Sudah Limit")
+				if is_limit:
+					return HttpResponseForbidden("Sesi Streaming Sudah Limit")
 		else:
 			# Status 403 Forbidden: Nginx menolak streaming
 			return HttpResponseForbidden("Stream key salah!")
@@ -87,6 +91,8 @@ class ValidateLimitStreamView(View):
 		# 3. Logika validasi stream key (sesuaikan dengan database Anda)
 		stream = StreamKey.objects.filter(stream=stream_key).first()
 		if stream:
+			if stream.id == 1:
+				return HttpResponse("OK", status=200)
 			# Status 200 OK: Nginx mengizinkan streaming dimulai
 			if stream.on_start is None:
 				stream.on_start = timezone.now()
@@ -94,22 +100,22 @@ class ValidateLimitStreamView(View):
 				return HttpResponse("OK", status=200)
 
 			if stream.on_start:
-			    now = timezone.localtime(timezone.now())
-			    start_local = timezone.localtime(stream.on_start)
+				now = timezone.localtime(timezone.now())
+				start_local = timezone.localtime(stream.on_start)
 
-			    is_same_day = now.date() == start_local.date()
-			    is_limit = (now - start_local) >= MAX_DURATION
+				is_same_day = now.date() == start_local.date()
+				is_limit = (now - start_local) >= MAX_DURATION
 
-			    if not is_same_day:
-			        # Hari baru: mulai hitung ulang dari sekarang
-			        stream.on_start = timezone.now()
-			        stream.saveSession()
-			        return HttpResponse("OK", status=200)
+				if not is_same_day:
+					# Hari baru: mulai hitung ulang dari sekarang
+					stream.on_start = timezone.now()
+					stream.saveSession()
+					return HttpResponse("OK", status=200)
 
-			    if is_limit:
-			        return HttpResponseForbidden("Sesi Streaming Sudah Limit")
+				if is_limit:
+					return HttpResponseForbidden("Sesi Streaming Sudah Limit")
 
-			    return HttpResponse("OK", status=200)
+				return HttpResponse("OK", status=200)
 		else:
 			print("stream_keysalah")
 			# Status 403 Forbidden: Nginx menolak streaming
